@@ -4,9 +4,10 @@ import {
   addIngredient,
   removeIngredient,
   clearConstructor,
+  moveIngredient
 } from './constructorSlice';
 
-import type { TIngredient } from '../../utils/types'; // <-- Импорт типа
+import type { TIngredient } from '../../utils/types'; 
 
 describe('Тестирование редьюсера constructorSlice', () => {
   const mockBun: TIngredient = {
@@ -63,6 +64,23 @@ describe('Тестирование редьюсера constructorSlice', () => {
     const action = removeIngredient('unique-id');
     const result = constructorReducer(state, action);
     expect(result.ingredients.length).toBe(0);
+  });
+
+    it('должен менять порядок ингредиентов (moveIngredient)', () => {
+    const state = {
+      ...initialState,
+      ingredients: [
+        { ...mockMain, id: '1', name: 'Первый' },
+        { ...mockMain, id: '2', name: 'Второй' },
+        { ...mockMain, id: '3', name: 'Третий' }
+      ]
+    };
+    const action = moveIngredient({ from: 0, to: 2 });
+    const result = constructorReducer(state, action);
+    
+    expect(result.ingredients[0].name).toBe('Второй');
+    expect(result.ingredients[1].name).toBe('Третий');
+    expect(result.ingredients[2].name).toBe('Первый');
   });
 
   it('должен очищать конструктор', () => {

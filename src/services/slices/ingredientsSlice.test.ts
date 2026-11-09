@@ -29,25 +29,26 @@ describe('Тестирование редьюсера ingredientsSlice', () => {
   });
   it('должен устанавливать isLoading = true при вызове fetchIngredients.pending', () => {
     const action = fetchIngredients.pending('requestId');
-    const result = ingredientsReducer(initialState, action);
-
+    // ✅ Правильно (объект):
+const result = ingredientsReducer({ ...initialState, error: { name: 'Error', message: 'Ошибка' } }, action);
+    
     expect(result.isLoading).toBe(true);
-    expect(result.error).toBeNull();
+    expect(result.error).toBeNull(); 
   });
+
   it('должен сохранять данные и устанавливать isLoading = false при fetchIngredients.fulfilled', () => {
     const action = fetchIngredients.fulfilled(mockData, 'requestId');
-    const result = ingredientsReducer(initialState, action);
+    const result = ingredientsReducer({ ...initialState, isLoading: true }, action);
+    
     expect(result.isLoading).toBe(false);
     expect(result.ingredients).toEqual(mockData);
   });
+
   it('должен сохранять ошибку и устанавливать isLoading = false при fetchIngredients.rejected', () => {
-    const action = fetchIngredients.rejected(
-      new Error('Ошибка сети'),
-      'requestId',
-      undefined,
-      'Ошибка сети'
-    );
-    const result = ingredientsReducer(initialState, action);
+    const action = fetchIngredients.rejected(new Error('Ошибка'), 'requestId');
+    
+    const result = ingredientsReducer({ ...initialState, isLoading: true }, action);
+    
     expect(result.isLoading).toBe(false);
     expect(result.error).toBeDefined();
   });
